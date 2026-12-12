@@ -2,36 +2,39 @@
   <img src="assets/verbatim-archive.png" alt="Verbatim Archive for Codex and Magpie">
 </p>
 
-Verbatim Archive saves Codex history verbatim on this machine. It packs older Responses items to reduce the number of native assistant runs on Xingchi and OmniRouter. During Codex compaction, it creates a local checkpoint without a model call. Later chat turns can recover relevant original records from that checkpoint.
+Verbatim Archive stores the Codex records it receives locally and packs older history to reduce the number of native assistant runs sent to Xingchi or OmniRouter. The standalone proxy also creates and recalls local checkpoints.
+
+[Changelog](CHANGELOG.md) · [Release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.0.zip) · [MIT license](LICENSE)
 
 ## Install in Magpie
 
 In **Plugins → Discover**, install this package.
 
 ```text
-github:minhtrii31/verbatim-archive#v1.3.0
+github:minhtrii31/verbatim-archive#v1.4.0
 ```
 
-With a provider already configured, the plugin enables archiving and selects **Verbatim Archive (on this machine) / Local checkpoint** for Codex compaction if the setting is at its default. There is no separate proxy or provider sign-in. If you previously set a Compaction model, Magpie keeps that choice. Use the Verbatim Archive checkpoint model for local compaction and set **Compaction** to **Magpie** for the provider. The **Native** setting asks the upstream provider to compact. This integration uses Magpie-managed Codex compaction and was tested on Magpie 0.1.6305. Magpie's separate ChatGPT and native-provider compaction routes require their own configuration.
+Turn archiving is configured automatically for direct Responses models with provider IDs `xingchi`, `xingchiapi`, `omnirouter`, `omniai`, and `omni-gpt`. Short probes such as Fingerprint work without a session ID. Route groups, bare model IDs, and providers selected only after failover are outside the default turn-packing policy.
 
-If automatic setup cannot find the Magpie CLI, set `MAGPIE_BINARY` to its executable and run `node runtime/manage.mjs setup` from the [release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.3.0.zip). For local compaction to stay on this machine, the local checkpoint model must remain available to Codex. In a shared Magpie gateway, callers excluded from that model can fall back to their usual provider.
+Fresh installs leave **Compaction model** alone. For strict local-only Codex compaction, put the proxy in front of your provider or Magpie as shown below. If you prefer Magpie-managed compaction and accept that Magpie may fall back to the original provider, run `node runtime/manage.mjs setup --allow-magpie-fallback` and use **Magpie** as the provider's compaction mode. A custom Compaction model choice is kept and can be changed manually. If the setup command cannot locate Magpie, set `MAGPIE_BINARY` to its executable.
 
-## Standalone proxy for Codex
+## Standalone Codex proxy
 
-Extract the [release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.3.0.zip) and use Node.js 20 or newer. Set these environment variables in the proxy's shell.
+Extract the [release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.0.zip). Install Node.js 20 or newer. JSON and gzip are supported on Node 20. For incoming zstd requests, use a supported LTS release of Node.js 22.15 or newer.
 
-| Variable | Value |
-| --- | --- |
-| `VERBATIM_UPSTREAM_API_KEY` | Your Xingchi or OmniRouter key |
-| `VERBATIM_PROXY_TOKEN` | A random local token, generated with a command such as `openssl rand -hex 32` |
-
-Start the proxy. For OmniRouter, use its Responses base URL and `--provider omnirouter`.
+Set `VERBATIM_PROXY_TOKEN` to a random local token, for example one generated with `openssl rand -hex 32`. Set `VERBATIM_UPSTREAM_API_KEY` to the provider API key on the proxy process.
 
 ```sh
 node runtime/codex-proxy.mjs --provider xingchi --upstream https://api.xingchiapi.com/v1
 ```
 
-Point Codex at the proxy in `~/.codex/config.toml` or in a Codex profile.
+For OmniRouter, select `--provider omnirouter` and your account's Responses base URL. Alternatively, use the same proxy in front of your local Magpie instance to keep its existing keys and routing. Set `VERBATIM_UPSTREAM_API_KEY` to your Magpie gateway credential. On a default local-only Magpie gateway the local bearer value `magpie` is accepted. Leave the Verbatim Archive plugin enabled for turn packing in this mode.
+
+```sh
+node runtime/codex-proxy.mjs --provider magpie --upstream http://127.0.0.1:3425/v1 --pack-at-gateway
+```
+
+Point Codex at the proxy in `~/.codex/config.toml` or in a Codex profile. With Magpie as the upstream, use its qualified model name such as `xingchi/gpt-6.1-sol` instead of the bare name.
 
 ```toml
 model = "gpt-6.1-sol"
@@ -45,26 +48,30 @@ wire_api = "responses"
 supports_websockets = false
 ```
 
-Launch Codex with the same `VERBATIM_PROXY_TOKEN`. Keep the same provider ID and archive path when resuming a thread. The proxy handles `/responses/compact`, Responses compaction triggers and Codex's summary requests locally. Ordinary chat still goes to your configured provider. Requests with only server-side history references cannot be archived.
+Launch Codex with the same `VERBATIM_PROXY_TOKEN`. Keep the proxy scope and archive location stable when resuming a thread. Requests to `/responses/compact` and supported Codex compaction requests over `/responses` are handled locally, including when Magpie is the ordinary chat upstream. A failure to save the checkpoint is returned to Codex. The proxy requires full input history for compaction.
 
 ## Storage and removal
 
-Both modes use **`~/.config/magpie/verbatim-archive/`** by default. When `XDG_CONFIG_HOME` is set, it replaces `~/.config`. Checkpoint files are under `checkpoints/`, grouped by thread. Archives can contain prompts, tool inputs, tool outputs and attachments. Keep the folder private. Use the same folder for both modes if you override the default.
+Both modes default to **`~/.config/magpie/verbatim-archive/`**. When `XDG_CONFIG_HOME` is set, it replaces `~/.config`. Checkpoints live under `checkpoints/`. Turn-packing state and checkpoints are JSON files and can include prompts, tool output, and attachments. Keep the archive folder private.
 
-After compaction, the checkpoint points to original records on this machine. Subsequent requests recall up to 32 KiB of recent or relevant text records. The complete available history stays on disk, including original attachments. Recalled text travels with ordinary chat and can be read by the configured provider. The archive does not extend a model's context window.
-
-Finish any requests and stop the standalone proxy before removing archive data. From the extracted release, run the following to remove the Magpie plugin, restore the managed Compaction model setting and retain the archive. Use this command in place of Magpie's generic Remove action when you want settings cleanup too.
+The proxy and Magpie plugin save the records they receive. Magpie or Codex may already have transformed or trimmed input. After compact, selective recall sends relevant recent or matching text records to the ordinary chat provider within a bounded payload. Turn packing targets assistant-run count. The model's context window still applies.
 
 ```sh
+node runtime/manage.mjs status --verify
+node runtime/manage.mjs status --directory /absolute/path/to/archive --verify
 node runtime/manage.mjs uninstall
 ```
 
-Add `--purge` to permanently delete the shared default data folder. Add `--proxy-only` for a proxy-only setup. Threads that use a local checkpoint need the saved archive to restore it. Keep a copy of the folder if you might resume those threads. Delete the extracted release folder and remove the standalone proxy provider from your Codex config if you added it.
+The managed uninstall removes the Magpie plugin, releases its Compaction model setting, and restores competing plugins it previously disabled through the source installer. Use it for settings cleanup when removing Verbatim Archive. It keeps archive data by default. Finish pending requests and stop any proxy before explicitly adding `--purge` to delete the shared default data folder. Add `--proxy-only` for a standalone-only installation. Remove custom or legacy archive directories separately after finishing threads that depend on them. Remove the standalone proxy entry from Codex if you added it.
 
-Version 1.2 stored standalone proxy data under `~/.config/verbatim-archive/proxy/`. If you still use an archive there, start 1.3 with `--data-directory` pointing at that path until you finish those threads. The uninstall command purges the default directory. Remove a custom or legacy archive separately when you are ready to delete its history.
+## Upgrading from 1.3
+
+Existing v1 checkpoint files are retained. If you need to resume a thread that uses one, enable legacy adoption only against the archive you own. Use `--legacy-checkpoints` on the standalone proxy or `"legacyCheckpoints": true` in the Magpie plugin options. The first adoption claims that legacy thread for the current owner scope. Run compact again after resuming to create a v2 reference. An existing selection of Magpie's local checkpoint model stays available on upgrade. Use the proxy if your policy requires zero upstream compaction even when that model is unavailable.
+
+Version 1.2 used `~/.config/verbatim-archive/proxy/` for standalone data. Use `--data-directory` to continue working from that location. Current turn-packing snapshots can be moved together with their state directory.
 
 ## Verification
 
-Magpie 0.1.6305 and Codex CLI 0.177.3 were tested with isolated configuration and a loopback fixture. The checks covered installation, compact with zero upstream inference calls, recall on the next turn in the same thread and Magpie cleanup.
+The release was checked on macOS with Magpie 0.1.6318 and Codex CLI 0.177.3. Tests use temporary data roots and a loopback upstream fixture. They verify routing, stream forwarding, local compaction, checkpoint recall, and cleanup. This release's regression suite uses synthetic histories.
 
-[Report a bug](https://github.com/minhtrii31/verbatim-archive/issues/new/choose) · [MIT license](LICENSE)
+[Report a bug](https://github.com/minhtrii31/verbatim-archive/issues/new/choose)

@@ -1,0 +1,47 @@
+# Changelog
+
+## v1.4.0 · 2026-12-12
+
+This release addresses the v1.3.0 audit across Magpie turn archiving, standalone Codex proxying, checkpoint recovery, storage, and installation.
+
+### Upgrade and compatibility
+
+- Fresh Magpie installations configure turn archiving automatically. They leave Codex's Compaction model selection alone. An existing selection of the Verbatim Archive model stays usable during migration.
+- The standalone proxy owns the local-only compaction boundary. Run it directly against a Responses provider, or run it in front of a loopback Magpie gateway with `--pack-at-gateway`. The latter keeps Magpie as the ordinary chat gateway. Codex must send its requests to the proxy for this guarantee.
+- Magpie-managed compaction remains available as an explicit opt-in through `manage.mjs setup --allow-magpie-fallback`. Magpie can use the conversation's original provider if the checkpoint model becomes unavailable or is disallowed. This behavior belongs to the Magpie host.
+- Newly created checkpoints use the v2 format. Existing v1 files remain on disk. For a trusted single-owner archive, explicitly allow adoption with `--legacy-checkpoints` on the proxy or `legacyCheckpoints: true` in Magpie plugin options. The first successful adoption claims that legacy thread for one owner scope. Compact once more to write a v2 reference.
+- The proxy continues to support JSON and gzip on Node.js 20. Use Node.js 22.15 or newer on the supported LTS lines for incoming zstd requests.
+- Keep the proxy token, upstream key, provider ID, upstream URL, and archive directory stable when resuming a proxy v2 checkpoint. Magpie v2 checkpoints are scoped to the installation's guard token.
+
+### Request handling and turn packing
+
+- **A02 · Stateless clients.** One-shot Responses requests and Fingerprint-style probes work without a session ID. Requests that need archive state, packing, or checkpoint recall still require a stable identity.
+- **A03 · Compaction detection.** The proxy prioritizes the compact endpoint, structured triggers, and Codex metadata. Prompt-only compatibility is restricted to the known Codex prompt and client identity. A user quoting ordinary compaction terms is sent to the model as chat. Text checkpoint markers are accepted only in the Codex summary envelope with a valid digest.
+- **A11 · Tool and media records.** Native media extraction is limited to actual multipart content or tool output arrays. Ordinary nested tool JSON stays in the archive. Deferred tool declarations remain native. If an open tool or a reference limits how much history can be packed, the request may retain more recent native runs within the configured hard limit.
+- **A12 · Input trust.** The packer treats client-supplied archive-shaped messages as literal user records. A nested role in a quoted carrier never becomes a native instruction during packing.
+- **A13 · Fast path.** Short requests skip archive state and lock creation. Reused packing boundaries are read and verified without taking a write lock. Ordinary SSE remains a streaming pass-through. Provider-side blank events and upstream response latency can still appear in Codex.
+
+### Local checkpoints
+
+- **A01 · Local-only routing.** The proxy resolves compaction before forwarding any request and sends an error if the checkpoint cannot be saved. It never forwards a compact request to its configured upstream. The Magpie extension leaves selection unchanged by default and exposes the host's fallback behavior in setup and documentation.
+- **A04 · Validation before success.** V2 checkpoints refer to verified, immutable history segments through a flat manifest. A missing or corrupt segment, incompatible native checkpoint, or exceeded capacity is rejected before Codex receives a replacement checkpoint. Tests cover more than 128 successive compactions.
+- **A05 · Recall.** Historical system and developer records keep their native roles. Recall retains text alongside media, finds bounded excerpts of oversized matching records, and keeps selected tool records together. Opaque provider checkpoints and unresolved item references cause an explicit local error. Full archive history remains available on disk. The selected text sent in an ordinary chat turn is bounded and does not provide exhaustive recall.
+- **A06 · Scope.** V2 checkpoint directories are separated by stable thread and installation or proxy scope. Independent proxy credentials cannot open the same v2 reference just by presenting its thread ID. Legacy adoption is explicit and single-owner.
+
+### Storage, operations, and release
+
+- **A07 · Lock recovery.** Publish a complete lock owner record atomically. Recover stale malformed and exited-owner locks, and retain a bounded wait for a live owner.
+- **A08 · Relocation.** Resolve snapshots by verified digest inside the current state directory. Older state files with absolute paths remain readable after moving the archive and its snapshots together.
+- **A09 · Verification.** The source and public tools report turn archives, checkpoint manifests and segments, and unreadable or invalid records. Verification returns a nonzero status for corruption and missing dependencies.
+- **A10 · Independent features.** Disabling Magpie checkpoint integration still initializes the turn-archive guard. The plugin page reports turn archiving separately from the selected compact route.
+- **A14 · Runtime support.** Document the Node.js requirement for zstd and retain explicit HTTP 415 for encodings that the runtime cannot decode.
+- **A15 · Lifecycle.** The source installer and public manager share rollback logic for archive-managed compaction settings and competing plugins disabled by the source installer. Data is kept unless `--purge` is explicit. The data directory remains shared by default for Magpie and proxy.
+- The public build now includes this changelog and the runtime version metadata. Regression coverage exercises the published bundle, Magpie host, Codex CLI, missing checkpoint dependencies, role separation, stateless probes, relocation, lock recovery and Node 20 proxy behavior.
+
+## v1.3.0 · 2026-12-12
+
+Added local checkpoint creation, selective history recall, a shared data directory, and a public manager for cleanup. The v1.4.0 notes explain the behavioral changes and migration requirements.
+
+## v1.2.0 · 2026-12-12
+
+Added the standalone Codex Responses proxy with a loopback listener, archive-backed turn packing, and HTTP/SSE forwarding.

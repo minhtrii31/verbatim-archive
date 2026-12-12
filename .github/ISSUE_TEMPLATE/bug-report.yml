@@ -1,0 +1,37 @@
+name: Bug report
+description: Report an installation, proxy, or archive problem.
+body:
+  - type: markdown
+    attributes:
+      value: GitHub issues are public. Use synthetic examples and redact API keys, bearer tokens, conversation text, and private paths.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Installation mode
+      options:
+        - Magpie plugin
+        - Standalone Codex proxy
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions and platform
+      description: Include the Verbatim Archive version and your OS. Add the Magpie version or the Codex and Node.js versions.
+      placeholder: Verbatim Archive v1.2.0, macOS, Codex 0.177.3, Node.js 20
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the provider and model if relevant, then describe the smallest sequence that reproduces the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Include the HTTP status or error code and any redacted error text.
+    validations:
+      required: true

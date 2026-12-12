@@ -1,0 +1,38 @@
+{
+  "name": "magpie-verbatim-archive",
+  "version": "1.2.0",
+  "type": "module",
+  "description": "Preserve full conversation records while reducing native assistant runs for Xingchi and OmniRouter Responses requests.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/minhtrii31/verbatim-archive.git"
+  },
+  "magpie": {
+    "name": "Verbatim Archive · Xingchi / OmniRouter",
+    "summary": {
+      "en": "Save original records and automatically pack older history before the assistant-run limit. Same chat, no summarization.",
+      "zh": "保存原始记录，接近模型回复段上限时自动封装旧历史；不摘要、不切换本地聊天。"
+    },
+    "hooks": "./runtime/archive.hooks.mjs",
+    "middleware": "./runtime/archive.middleware.mjs",
+    "page": {
+      "title": "Verbatim Archive",
+      "file": "ui/setup.html"
+    },
+    "options": {
+      "enabled": false,
+      "providers": [
+        "xingchi",
+        "xingchiapi",
+        "omnirouter",
+        "omniai",
+        "omni-gpt"
+      ],
+      "triggerRuns": 80,
+      "keepRecentRuns": 15,
+      "hardLimitRuns": 100,
+      "gatewayTimeoutMs": 10000
+    }
+  }
+}

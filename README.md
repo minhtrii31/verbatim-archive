@@ -4,7 +4,7 @@
 
 Verbatim Archive stores the Codex records it receives locally and packs older history to reduce the number of native assistant runs sent to Xingchi or OmniRouter. The standalone proxy also creates and recalls local checkpoints.
 
-[Changelog](CHANGELOG.md) · [Release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.0.zip) · [MIT license](LICENSE)
+[Website](https://minhtrii31.github.io/verbatim-archive/) · [Changelog](CHANGELOG.md) · [Release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.0.zip) · [MIT license](LICENSE)
 
 ## Install in Magpie
 

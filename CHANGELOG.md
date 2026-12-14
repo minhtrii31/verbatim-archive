@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.5.0 · 2026-12-14
+
+- Replace fixed checkpoint recall byte limits with a per-model token budget. The active model's context window comes from explicit plugin or proxy overrides, the provider's `/models` response, or the local Codex model catalog.
+- Reserve the requested output allowance, use the provider's effective context percentage when available, and keep headroom for the next request. Unknown models use a conservative 128,000-token fallback.
+- Keep complete system and developer records required by the live input. Deduplicate exact instruction copies and supersede only complete command-session status records. History selection is token-counted and keeps tool call groups together.
+- Refresh the model catalog without probing during compaction. A model with insufficient room returns a local `checkpoint_context` error while leaving the checkpoint intact.
+- Bundle the tokenizer into release runtime files so the standalone proxy works directly from the release archive.
+
 ## v1.4.1 · 2026-12-14
 
 - Fix HTTP 409 (`checkpoint_authority`) when archived instructions exceed 32 KiB. Local compaction and recall now allow 128 KiB of system and developer records, with a separate 32 KiB for selected conversation records.

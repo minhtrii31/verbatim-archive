@@ -4,14 +4,14 @@
 
 Verbatim Archive stores the Codex records it receives locally and packs older history to reduce the number of native assistant runs sent to Xingchi or OmniRouter. The standalone proxy also creates and recalls local checkpoints.
 
-[Website](https://minhtrii31.github.io/verbatim-archive/) · [Changelog](CHANGELOG.md) · [Release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.1.zip) · [MIT license](LICENSE)
+[Website](https://minhtrii31.github.io/verbatim-archive/) · [Changelog](CHANGELOG.md) · [Release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.5.0.zip) · [MIT license](LICENSE)
 
 ## Install in Magpie
 
 In **Plugins → Discover**, install this package.
 
 ```text
-github:minhtrii31/verbatim-archive#v1.4.1
+github:minhtrii31/verbatim-archive#v1.5.0
 ```
 
 Turn archiving is configured automatically for direct Responses models with provider IDs `xingchi`, `xingchiapi`, `omnirouter`, `omniai`, and `omni-gpt`. Short probes such as Fingerprint work without a session ID. Route groups, bare model IDs, and providers selected only after failover are outside the default turn-packing policy.
@@ -20,7 +20,7 @@ Fresh installs leave **Compaction model** alone. For strict local-only Codex com
 
 ## Standalone Codex proxy
 
-Extract the [release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.1.zip). Install Node.js 20 or newer. JSON and gzip are supported on Node 20. For incoming zstd requests, use a supported LTS release of Node.js 22.15 or newer.
+Extract the [release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.5.0.zip). Install Node.js 20 or newer. JSON and gzip are supported on Node 20. For incoming zstd requests, use a supported LTS release of Node.js 22.15 or newer.
 
 Set `VERBATIM_PROXY_TOKEN` to a random local token, for example one generated with `openssl rand -hex 32`. Set `VERBATIM_UPSTREAM_API_KEY` to the provider API key on the proxy process.
 
@@ -64,9 +64,19 @@ node runtime/manage.mjs uninstall
 
 The managed uninstall removes the Magpie plugin, releases its Compaction model setting, and restores competing plugins it previously disabled through the source installer. Use it for settings cleanup when removing Verbatim Archive. It keeps archive data by default. Finish pending requests and stop any proxy before explicitly adding `--purge` to delete the shared default data folder. Add `--proxy-only` for a standalone-only installation. Remove custom or legacy archive directories separately after finishing threads that depend on them. Remove the standalone proxy entry from Codex if you added it.
 
+## Upgrading from 1.4.1
+
+Version 1.5.0 chooses recall capacity from the active model instead of a fixed byte limit. It reads model context metadata from the local Codex catalog or an ordinary provider `/models` response. You can set an explicit override in Magpie plugin options with `"modelContextWindows": {"provider/model": 400000}` or pass `--model-window provider/model=400000` to the standalone proxy. Existing v2 checkpoints remain compatible. Update the plugin or proxy and retry in the same thread.
+
+Each recall checks overrides first, then model lists already received by the standalone proxy, then `magpie-desktop-models.json` and `models_cache.json` in `CODEX_HOME` (default `~/.codex`). Within a source, the provider-qualified ID takes priority. The fallback window is 128,000 tokens. Set an override if your actual limit differs.
+
+The plugin estimates serialized input locally using `o200k_base`. It leaves at least 5% free and reserves `max_output_tokens` or 10% of the window for output. Current input, tools and required instructions take priority. Selected history can use up to 10% of the remaining space. Large models can recall more history and increase input costs. Provider tokenization, attachments and routing changes can affect the actual count.
+
+If the estimated required input exceeds the budget, recall stops locally with `checkpoint_context`. Select a model with a larger context or shorten the live input. The checkpoint remains available.
+
 ## Upgrading from 1.4.0
 
-If compact failed with `checkpoint_authority`, update the plugin or proxy and retry in the same thread. Keep the existing archive and settings. Archived system and developer instructions now have a separate 128 KiB limit. Recall can select up to 32 KiB of conversation records in addition to those instructions.
+If compact failed with `checkpoint_authority`, update the plugin or proxy and retry in the same thread. Keep the existing archive and settings. Version 1.5.0 replaces the fixed 128 KiB and 32 KiB recall limits with a model-aware token budget.
 
 ## Upgrading from 1.3
 
@@ -76,6 +86,6 @@ Version 1.2 used `~/.config/verbatim-archive/proxy/` for standalone data. Use `-
 
 ## Verification
 
-The release was checked on macOS with Magpie 0.1.6453 and Codex CLI 0.177.4. Tests use temporary data roots and a loopback upstream fixture. They verify routing, stream forwarding, local compaction, checkpoint recall, and cleanup. This release's regression suite uses synthetic histories.
+The release was checked on macOS with Magpie 0.1.6453 and Codex CLI 0.177.4. Tests use temporary data roots and a loopback upstream fixture. They verify routing, stream forwarding, local compaction, dynamic model budgets, checkpoint recall and cleanup. This release's regression suite uses synthetic histories.
 
 [Report a bug](https://github.com/minhtrii31/verbatim-archive/issues/new/choose)

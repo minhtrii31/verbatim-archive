@@ -57,7 +57,7 @@
     <section class="hero wrap" aria-label="Overview">
       <div class="intro">
         <a class="eyebrow release" href="https://github.com/minhtrii31/verbatim-archive/blob/main/CHANGELOG.md" target="_blank" rel="noopener">
-          <i></i>V1.4.1 <span class="rule"></span> Open source
+          <i></i>V1.5.0 <span class="rule"></span> Open source
         </a>
         <h1>Verbatim<br>Archive<span class="period">.</span></h1>
         <p>Keep long Codex conversations going with local archives and automatic turn packing.</p>
@@ -111,7 +111,7 @@
           <article>
             <div class="diagram recall" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div>
             <h3>Selective recall</h3>
-            <p>After compaction, the proxy finds recent or matching text in the archive. It sends selected passages along with your next chat request to help Codex pick up the thread.</p>
+            <p>After compaction, the plugin or proxy selects recent or matching text. The amount adjusts to the current model, your request and the space reserved for a reply.</p>
           </article>
         </div>
       </div>
@@ -130,12 +130,12 @@
           <div class="instructions" id="magpie">
             <h3>Magpie plugin</h3>
             <p>In Magpie, open <strong>Plugins → Discover</strong>. Paste this package reference and install it to turn on archiving for supported direct Responses models.</p>
-            <div class="code"><code>github:minhtrii31/verbatim-archive#v1.4.1</code><button class="copy" aria-label="Copy package reference" hidden><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button></div>
+            <div class="code"><code>github:minhtrii31/verbatim-archive#v1.5.0</code><button class="copy" aria-label="Copy package reference" hidden><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button></div>
             <a class="text-link" href="https://github.com/minhtrii31/verbatim-archive#install-in-magpie" target="_blank" rel="noopener">Magpie setup guide<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
           </div>
           <div class="instructions" id="proxy">
             <h3>Standalone proxy</h3>
-            <p>Extract the <a href="https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.1.zip">release ZIP</a> and open the folder in your terminal. Use Node.js 20+ or a supported LTS release of 22.15+ for zstd. Set the two environment variables in the guide, then start the proxy for Xingchi.</p>
+            <p>Extract the <a href="https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.5.0.zip">release ZIP</a> and open the folder in your terminal. Use Node.js 20+ or a supported LTS release of 22.15+ for zstd. Set the two environment variables in the guide, then start the proxy for Xingchi.</p>
             <div class="code"><code>node runtime/codex-proxy.mjs --provider xingchi --upstream https://api.xingchiapi.com/v1</code><button class="copy" aria-label="Copy proxy command" hidden><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button></div>
             <a class="text-link" href="https://github.com/minhtrii31/verbatim-archive#standalone-codex-proxy" target="_blank" rel="noopener">Proxy and Codex configuration<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
           </div>

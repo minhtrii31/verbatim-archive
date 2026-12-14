@@ -57,7 +57,7 @@
     <section class="hero wrap" aria-label="Overview">
       <div class="intro">
         <a class="eyebrow release" href="https://github.com/minhtrii31/verbatim-archive/blob/main/CHANGELOG.md" target="_blank" rel="noopener">
-          <i></i>V1.5.0 <span class="rule"></span> Open source
+          <i></i>V1.5.1 <span class="rule"></span> Open source
         </a>
         <h1>Verbatim<br>Archive<span class="period">.</span></h1>
         <p>Keep long Codex conversations going with local archives and automatic turn packing.</p>
@@ -130,12 +130,12 @@
           <div class="instructions" id="magpie">
             <h3>Magpie plugin</h3>
             <p>In Magpie, open <strong>Plugins → Discover</strong>. Paste this package reference and install it to turn on archiving for supported direct Responses models.</p>
-            <div class="code"><code>github:minhtrii31/verbatim-archive#v1.5.0</code><button class="copy" aria-label="Copy package reference" hidden><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button></div>
+            <div class="code"><code>github:minhtrii31/verbatim-archive#v1.5.1</code><button class="copy" aria-label="Copy package reference" hidden><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button></div>
             <a class="text-link" href="https://github.com/minhtrii31/verbatim-archive#install-in-magpie" target="_blank" rel="noopener">Magpie setup guide<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
           </div>
           <div class="instructions" id="proxy">
             <h3>Standalone proxy</h3>
-            <p>Extract the <a href="https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.5.0.zip">release ZIP</a> and open the folder in your terminal. Use Node.js 20+ or a supported LTS release of 22.15+ for zstd. Set the two environment variables in the guide, then start the proxy for Xingchi.</p>
+            <p>Extract the <a href="https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.5.1.zip">release ZIP</a> and open the folder in your terminal. Use Node.js 20+ or a supported LTS release of 22.15+ for zstd. Set the two environment variables in the guide, then start the proxy for Xingchi.</p>
             <div class="code"><code>node runtime/codex-proxy.mjs --provider xingchi --upstream https://api.xingchiapi.com/v1</code><button class="copy" aria-label="Copy proxy command" hidden><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button></div>
             <a class="text-link" href="https://github.com/minhtrii31/verbatim-archive#standalone-codex-proxy" target="_blank" rel="noopener">Proxy and Codex configuration<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
           </div>
@@ -153,6 +153,7 @@
           <details><summary>Which setup should I choose?</summary><p>If you already use Magpie with Xingchi or OmniRouter, the plugin enables turn packing for supported direct models. For local-only compaction, run the standalone proxy in front of your provider or Magpie.</p></details>
           <details><summary>What stays on my machine?</summary><p>Original records and checkpoints are stored as JSON under <code>~/.config/magpie/verbatim-archive/</code> by default. Keep that folder private. Your provider still receives ordinary chat requests, including packed history or selected recalled text.</p></details>
           <details><summary>Does packing change the context limit?</summary><p>The model’s token limit still applies. By default, packing starts at 80 assistant runs and aims to keep the latest 15 as native runs. Open tool calls can change that split.</p></details>
+          <details><summary>What if Codex reports a full context window after packing?</summary><p>Version 1.5.1 keeps encrypted reasoning from older turns in the local archive and omits it from the packed text. <a href="https://github.com/minhtrii31/verbatim-archive#upgrading-from-150" target="_blank" rel="noopener">Update the plugin or proxy</a> and retry in the same thread. If the history still exceeds the model’s limit, run <code>/compact</code> before continuing.</p></details>
           <details><summary>Can I verify my archive?</summary><p>From the extracted release folder, run <code>node runtime/manage.mjs status --verify</code> to check saved archives and checkpoint files. See the <a href="https://github.com/minhtrii31/verbatim-archive#storage-and-removal" target="_blank" rel="noopener">storage guide</a> for custom directories and removal.</p></details>
         </div>
       </div>

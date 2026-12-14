@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.5.1 · 2026-12-15
+
+### Fix for sudden context overflow during turn packing
+
+Codex could report “ran out of room in the model's context window” immediately after the first packed turn or when reusing a packed history. Older versions copied encrypted reasoning into a user message as JSON. The provider could then count a large block of ciphertext as ordinary prompt text, even when the previous request had ample room.
+
+- The Magpie plugin and standalone Codex proxy now omit the `encrypted_content` string from historical `reasoning` items when converting them to text. This applies to new archives and previously saved packing boundaries, including after a restart.
+- Reasoning summaries, conversation text, tool calls and results, media attachments and native checkpoint items retain their existing handling. Recent reasoning items keep their encrypted content in the native request format.
+- The local snapshot retains the complete source input and original request. Round-trip validation restores omitted strings from the corresponding source positions before comparing SHA-256 digests. Full recovery of those strings requires the local snapshot.
+
+### Upgrading and recovery
+
+- Update the Magpie plugin to `github:minhtrii31/verbatim-archive#v1.5.1` or restart the standalone proxy with the v1.5.1 bundle. When using `--pack-at-gateway`, update the plugin at the gateway. Keep the existing archive directory, credentials and settings. No migration or reindexing is required.
+- Retry the failed turn in the same thread. If the remaining history still exceeds the model's context window, use `/compact` before retrying. Check the latest tool results first to avoid repeating completed work.
+- The default packing threshold remains 80 assistant runs, with a target of 15 recent native runs and a hard limit of 100. Turn packing still has no general input token cap. The model's context limit and the v1.5.0 checkpoint recall budget still apply.
+
+### Verification
+
+All 42 tests passed on Node.js 20.20.2 and 26.15.0. The new regression tests cover historical and recent reasoning, records without IDs, original snapshot recovery, mixed tool output, native checkpoints and reuse across a proxy restart. The release bundle passed isolated checks with Magpie 0.1.6464 and Codex CLI 0.177.4 against a local Responses server. Token savings depend on the conversation and provider.
+
 ## v1.5.0 · 2026-12-14
 
 - Replace fixed checkpoint recall byte limits with a per-model token budget. The active model's context window comes from explicit plugin or proxy overrides, the provider's `/models` response, or the local Codex model catalog.

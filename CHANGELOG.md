@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.1 · 2026-12-14
+
+- Fix HTTP 409 (`checkpoint_authority`) when archived instructions exceed 32 KiB. Local compaction and recall now allow 128 KiB of system and developer records, with a separate 32 KiB for selected conversation records.
+- Keep the latest copy of each instruction per role. When the same role and text are present in the current input, recall skips the archived copy.
+- Errors above the instruction limit report the required minimum and the limit in bytes. Existing v2 checkpoints remain compatible. Retry compact after updating.
+- Retry transient directory removal failures during explicit `uninstall --purge` when a pending Magpie setup callback creates a temporary lock.
+
 ## v1.4.0 · 2026-12-12
 
 This release addresses the v1.3.0 audit across Magpie turn archiving, standalone Codex proxying, checkpoint recovery, storage, and installation.

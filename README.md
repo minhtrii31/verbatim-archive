@@ -4,14 +4,14 @@
 
 Verbatim Archive stores the Codex records it receives locally and packs older history to reduce the number of native assistant runs sent to Xingchi or OmniRouter. The standalone proxy also creates and recalls local checkpoints.
 
-[Website](https://minhtrii31.github.io/verbatim-archive/) · [Changelog](CHANGELOG.md) · [Release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.0.zip) · [MIT license](LICENSE)
+[Website](https://minhtrii31.github.io/verbatim-archive/) · [Changelog](CHANGELOG.md) · [Release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.1.zip) · [MIT license](LICENSE)
 
 ## Install in Magpie
 
 In **Plugins → Discover**, install this package.
 
 ```text
-github:minhtrii31/verbatim-archive#v1.4.0
+github:minhtrii31/verbatim-archive#v1.4.1
 ```
 
 Turn archiving is configured automatically for direct Responses models with provider IDs `xingchi`, `xingchiapi`, `omnirouter`, `omniai`, and `omni-gpt`. Short probes such as Fingerprint work without a session ID. Route groups, bare model IDs, and providers selected only after failover are outside the default turn-packing policy.
@@ -20,7 +20,7 @@ Fresh installs leave **Compaction model** alone. For strict local-only Codex com
 
 ## Standalone Codex proxy
 
-Extract the [release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.0.zip). Install Node.js 20 or newer. JSON and gzip are supported on Node 20. For incoming zstd requests, use a supported LTS release of Node.js 22.15 or newer.
+Extract the [release ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.4.1.zip). Install Node.js 20 or newer. JSON and gzip are supported on Node 20. For incoming zstd requests, use a supported LTS release of Node.js 22.15 or newer.
 
 Set `VERBATIM_PROXY_TOKEN` to a random local token, for example one generated with `openssl rand -hex 32`. Set `VERBATIM_UPSTREAM_API_KEY` to the provider API key on the proxy process.
 
@@ -64,6 +64,10 @@ node runtime/manage.mjs uninstall
 
 The managed uninstall removes the Magpie plugin, releases its Compaction model setting, and restores competing plugins it previously disabled through the source installer. Use it for settings cleanup when removing Verbatim Archive. It keeps archive data by default. Finish pending requests and stop any proxy before explicitly adding `--purge` to delete the shared default data folder. Add `--proxy-only` for a standalone-only installation. Remove custom or legacy archive directories separately after finishing threads that depend on them. Remove the standalone proxy entry from Codex if you added it.
 
+## Upgrading from 1.4.0
+
+If compact failed with `checkpoint_authority`, update the plugin or proxy and retry in the same thread. Keep the existing archive and settings. Archived system and developer instructions now have a separate 128 KiB limit. Recall can select up to 32 KiB of conversation records in addition to those instructions.
+
 ## Upgrading from 1.3
 
 Existing v1 checkpoint files are retained. If you need to resume a thread that uses one, enable legacy adoption only against the archive you own. Use `--legacy-checkpoints` on the standalone proxy or `"legacyCheckpoints": true` in the Magpie plugin options. The first adoption claims that legacy thread for the current owner scope. Run compact again after resuming to create a v2 reference. An existing selection of Magpie's local checkpoint model stays available on upgrade. Use the proxy if your policy requires zero upstream compaction even when that model is unavailable.
@@ -72,6 +76,6 @@ Version 1.2 used `~/.config/verbatim-archive/proxy/` for standalone data. Use `-
 
 ## Verification
 
-The release was checked on macOS with Magpie 0.1.6318 and Codex CLI 0.177.3. Tests use temporary data roots and a loopback upstream fixture. They verify routing, stream forwarding, local compaction, checkpoint recall, and cleanup. This release's regression suite uses synthetic histories.
+The release was checked on macOS with Magpie 0.1.6453 and Codex CLI 0.177.4. Tests use temporary data roots and a loopback upstream fixture. They verify routing, stream forwarding, local compaction, checkpoint recall, and cleanup. This release's regression suite uses synthetic histories.
 
 [Report a bug](https://github.com/minhtrii31/verbatim-archive/issues/new/choose)

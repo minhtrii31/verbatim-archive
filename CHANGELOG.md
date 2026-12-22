@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.6.0 · 2026-12-23
+
+### Upgrade from 1.5.1
+
+- Keep the archive directory, provider ID, upstream URL and both credentials stable. Back up the store while writers are stopped. Existing v1 packing snapshots and v2 checkpoints remain readable. No destructive migration runs at startup.
+- The standalone CLI now starts in Strict mode by default. Providers must return a matching model ID or an explicitly configured alias. A missing ID fails verification. The embedded API retains Warn as its compatibility default. Review the active mode when reusing saved dashboard settings.
+- The proxy blocks Luna and explicit fallback directives. The Magpie plugin can check outgoing requests on managed routes. The host or a separate gateway can still route internally. Use the standalone proxy directly for response verification.
+- Identified standalone requests are saved locally before context preparation. These unencrypted files can include prompts, tools, attachments and secrets. Plan disk space for growing history and preserve backups. There is no automatic archive deletion.
+
+### Context, transport and management
+
+- Measure model-specific input budgets before and after packing, retain safe tool boundaries, and reject oversized requests locally. Preserve explicit top-level instructions across v2 compact and recall. Select checkpoint history by paths, identifiers, corrections and task state.
+- Validate model metadata in JSON, headers and SSE. Bound verification buffers, reject inconsistent streams and hold completion until the stream ends. Apply concurrency limits, shared cooldown and circuit breakers. Retry is off by default. Ambiguous POST failures are never automatically replayed.
+- Add an opt-in loopback dashboard with model, archive, usage, context and traffic views. Usage persistence and outbound redaction are disabled by default. Usage prices are user-supplied estimates.
+- Add offline doctor, verified backup and restore, and exclusive recovery of saved original requests. Check for corrupt or linked archive files and broken dependencies.
+- Extra storage, verification and token counting increase processing time on synthetic workloads. Packing can increase estimated token counts. No claim of provider cache or billing savings is made.
+
+### Packaging
+
+- Preview Codex settings with `--print-codex-config <model>` on the proxy CLI. The preview uses the selected provider and port without reading credentials, starting a server or writing a config file.
+- Include per-file SHA-256 checksums in new bundles. Source builds can also produce a deterministic ZIP and compare a downloaded package with a fresh build.
+
 ## v1.5.1 · 2026-12-15
 
 ### Fix for sudden context overflow during turn packing

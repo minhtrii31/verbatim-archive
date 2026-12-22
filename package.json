@@ -1,6 +1,6 @@
 {
   "name": "magpie-verbatim-archive",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "type": "module",
   "main": "./runtime/magpie-provider.mjs",
   "description": "Preserve full conversation records while reducing native assistant runs for Xingchi and OmniRouter Responses requests.",

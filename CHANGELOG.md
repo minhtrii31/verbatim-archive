@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6.1 · 2026-12-23
+
+- Recognize official GitHub installs even if Magpie's dependency metadata changes or disappears. Remember local registrations during setup so a moved directory can still be uninstalled.
+- Sign out the local checkpoint provider before disabling the plugin. If sign-out fails, keep the registration and explain how to retry.
+- Verify plugin removal before deleting the archive. Ambiguous registrations and failed removals preserve data. A proxy-only purge now stops when the Magpie plugin is still registered.
+
 ## v1.6.0 · 2026-12-23
 
 ### Upgrade from 1.5.1

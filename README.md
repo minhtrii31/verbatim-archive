@@ -4,24 +4,24 @@
 
 Verbatim Archive stores the Codex records it receives locally and packs older history to reduce the number of native assistant runs sent to Xingchi or OmniRouter. The standalone proxy also creates and recalls local checkpoints.
 
-**Version 1.6.0** · [Website](https://minhtrii31.github.io/verbatim-archive/) · [Release notes](https://github.com/minhtrii31/verbatim-archive/releases/tag/v1.6.0) · [Tag ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.6.0.zip) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+**Version 1.6.1** · [Website](https://minhtrii31.github.io/verbatim-archive/) · [Release notes](https://github.com/minhtrii31/verbatim-archive/releases/tag/v1.6.1) · [Tag ZIP](https://github.com/minhtrii31/verbatim-archive/archive/refs/tags/v1.6.1.zip) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
 ## Verify a download
 
-If you have the packaged `verbatim-archive-v1.6.0.zip` and its separate `SHA256SUMS.txt`, put them in the same directory and run the check below there before extracting. GitHub generates its own ZIP for each tag. For that download, extract first. In either case, run the check in the extracted folder containing `package.json` to verify the individual files when a checksum list is present.
+If you have the packaged `verbatim-archive-v1.6.1.zip` and its separate `SHA256SUMS.txt`, put them in the same directory and run the check below there before extracting. GitHub generates its own ZIP for each tag. For that download, extract first. In either case, run the check in the extracted folder containing `package.json` to verify the individual files when a checksum list is present.
 
 ```sh
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-On Linux you can also use `sha256sum -c SHA256SUMS.txt`. In PowerShell, compare `Get-FileHash .\verbatim-archive-v1.6.0.zip -Algorithm SHA256` with the separate ZIP checksum. Stop if the check fails. Checksums detect corruption. Authenticity depends on obtaining the expected digest from a trusted source. The `status --verify` command below checks your saved conversations separately.
+On Linux you can also use `sha256sum -c SHA256SUMS.txt`. In PowerShell, compare `Get-FileHash .\verbatim-archive-v1.6.1.zip -Algorithm SHA256` with the separate ZIP checksum. Stop if the check fails. Checksums detect corruption. Authenticity depends on obtaining the expected digest from a trusted source. The `status --verify` command below checks your saved conversations separately.
 
 ## Install in Magpie
 
 In **Plugins → Discover**, paste this package reference and install it.
 
 ```text
-github:minhtrii31/verbatim-archive#v1.6.0
+github:minhtrii31/verbatim-archive#v1.6.1
 ```
 
 For a local installation, extract the package to a stable directory. From the extracted folder containing `package.json`, the following command registers this directory in the active Magpie configuration.
@@ -62,6 +62,12 @@ node runtime/codex-proxy.mjs --print-codex-config xingchi/gpt-6.1-sol --provider
 In `~/.codex/config.toml` or your chosen Codex configuration, update the top-level `model` and `model_provider` before the first table. Add or update the printed provider table once. Use a qualified model name with Magpie. If you use a different port, pass it to both the preview and the running proxy.
 
 Launch Codex with the same `VERBATIM_PROXY_TOKEN`. Keep the proxy scope and archive location stable when resuming a thread. Requests to `/responses/compact` and supported Codex compaction requests over `/responses` are handled locally, including when Magpie is the ordinary chat upstream. A failure to save the checkpoint is returned to Codex. The proxy requires full input history for compaction.
+
+## Upgrading from 1.6.0
+
+Stop the proxy, finish pending requests and back up the archive. Update the [Magpie plugin](#install-in-magpie) to `github:minhtrii31/verbatim-archive#v1.6.1` or restart the standalone proxy with the new bundle. Keep your archive directory, settings and credentials. No data migration is needed.
+
+For a local Magpie install, update the files in the registered folder. With the plugin enabled, run `node runtime/manage.mjs setup` from the updated folder to record its location before moving it. To [uninstall](#uninstall) an older version, you can run the new management command from a separate extracted copy using the same Magpie configuration.
 
 ## Upgrading from 1.5.1
 
@@ -109,7 +115,6 @@ For identified threads the standalone proxy also saves the decoded original requ
 ```sh
 node runtime/manage.mjs status --verify
 node runtime/manage.mjs status --directory /absolute/path/to/archive --verify
-node runtime/manage.mjs uninstall
 ```
 
 To copy an archive, stop writers and use absolute paths to new destinations. A backup includes request documents, snapshots, checkpoint data and ownership records. Keep settings and credentials separately. The commands never replace files in an existing nonempty destination.
@@ -122,7 +127,19 @@ node runtime/manage.mjs status --verify --directory /absolute/path/to/new-restor
 
 For individual request recovery, take a session scope and an original ID from the verified status report. Run `node runtime/manage.mjs recover --session /absolute/path/to/archive/SCOPE --id DIGEST --to /absolute/path/to/new-file.json`. Protect this file as you would the archive itself.
 
-The managed uninstall removes the Magpie plugin, releases its Compaction model setting, and restores competing plugins it previously disabled through the source installer. Use it for settings cleanup when removing Verbatim Archive. It keeps archive data by default. Finish pending requests and stop any proxy before explicitly adding `--purge` to delete the shared default data folder. Add `--proxy-only` for a standalone-only installation. Remove custom or legacy archive directories separately after finishing threads that depend on them. Remove the standalone proxy entry from Codex if you added it.
+### Uninstall
+
+To remove the Magpie plugin and keep your archive, run this command from the extracted package before moving or deleting its folder.
+
+```sh
+node runtime/manage.mjs uninstall
+```
+
+The command checks that Magpie removed the registration, releases the local Compaction model and restores competing plugins disabled by the source installer. Magpie may retain preferences for a future install. You can check the result with `magpie plugin list`.
+
+Setup records the registered folder so a moved installation can still be identified. If an older installation has no record, restore its original folder or remove the stale entry in Magpie and rerun the command. Resolve duplicate registrations in Magpie first. If Magpie cannot sign out the local checkpoint provider, restore the plugin files and enable the plugin before retrying. When removal cannot be verified, the command stops with an error and keeps the archive.
+
+**Adding `--purge` deletes the default archive shared by Magpie and the proxy.** Back up the archive, finish pending requests and stop the proxy first. For a standalone installation, `--proxy-only` leaves Magpie unchanged. Combining it with `--purge` refuses deletion while the plugin is registered. Remove any standalone proxy entry from Codex yourself. Remove custom or legacy archive directories separately after finishing threads that depend on them.
 
 ## Upgrading from 1.5.0
 
